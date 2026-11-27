@@ -19647,6 +19647,16 @@
      </gpxtpx:TrackPointExtension>
     </extensions>
    </trkpt>
+      <trkpt lat="51.7464100" lon="-0.3004800">
+    <ele>87.1</ele>
+    <time>2022-06-04T10:32:50Z</time>
+    <extensions>
+     <gpxtpx:TrackPointExtension>
+      <gpxtpx:hr>127</gpxtpx:hr>
+      <gpxtpx:cad>89</gpxtpx:cad>
+     </gpxtpx:TrackPointExtension>
+    </extensions>
+   </trkpt>
   </trkseg>
  </trk>
 </gpx>

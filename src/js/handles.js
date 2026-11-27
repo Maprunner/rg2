@@ -73,7 +73,7 @@ export class Handles {
   }
 
   rebaselineXY() {
-    // save new locations at end of drag
+    // save new locations at end of drag or after crop
     this.copyHandleFields("", "base")
   }
 

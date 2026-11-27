@@ -2,6 +2,7 @@ import { getMapSize, redraw } from "./canvas"
 import { adjustTrack, getControlXY } from "./draw"
 import { getActiveTimeZoneOffset, getWorldFile, mapIsGeoreferenced } from "./events"
 import { Handles } from "./handles"
+import { t } from "./translate"
 import { getDistanceBetweenPoints, getLatLonDistance, showWarningDialog } from "./utils"
 
 export class RouteData {
@@ -108,6 +109,16 @@ export class GPSTrack {
     redraw()
   }
 
+  // crop the end of the GPS track to match the end time of the result
+  cropEnd() {
+    const index = this.routeData.time.findIndex((time) => time > this.routeData.endtime)
+    if (index > 0) {
+      this.routeData.x.splice(index)
+      this.routeData.y.splice(index)
+      this.routeData.time.splice(index)
+    }
+  }
+
   // crop the start of the GPS track to match the start time of the result
   cropStart() {
     const index = this.routeData.time.findIndex((time) => time >= this.routeData.starttime)
@@ -115,7 +126,6 @@ export class GPSTrack {
       this.routeData.x.splice(0, index)
       this.routeData.y.splice(0, index)
       this.routeData.time.splice(0, index)
-      this.addStartAndFinishHandles()
     }
   }
 
@@ -317,8 +327,8 @@ export class GPSTrack {
     this.routeData.y.length = 0
     this.routeData.time.length = 0
     this.startOffset = 0
+    this.endOffset = 0
     this.timeZoneOffset = getActiveTimeZoneOffset()
-    this.routeLocalStartTime = 0
   }
 
   processGPSFile() {
@@ -348,19 +358,28 @@ export class GPSTrack {
     } else {
       this.fitTrackInsideCourse()
     }
-    // finished with lat and lon so they can go just in case
+    // finished with lat and lon so they can go
     this.lat.length = 0
     this.lon.length = 0
-    // check how close GPS route start time is to start time held in result
+    // check how close GPS route start and end times are to times held in result
     this.startOffset = this.routeData.starttime - this.routeData.time[0]
+    this.endOffset = this.routeData.time[this.routeData.time.length - 1] - this.routeData.endtime
     this.expandToOneSecondInterval()
     this.baseX = this.routeData.x.slice(0)
     this.baseY = this.routeData.y.slice(0)
     this.addStartAndFinishHandles()
     this.fileLoaded = true
-    // arbitrary decision to crop if start time is up to 10 minutes before result start time
-    if (this.startOffset > 0 && this.startOffset < 600) {
-      document.getElementById("btn-crop-start").removeAttribute("disabled")
+    // arbitrary decision to crop if start time is up to 20 minutes before result start time
+    if (this.startOffset > 0 && this.startOffset < 1200) {
+      const cropStart = document.getElementById("btn-crop-start")
+      cropStart.innerHTML = t("Crop start", "") + " (" + this.startOffset + "s)"
+      cropStart.removeAttribute("disabled")
+    }
+    // can't crop end for a course with excluded controls since finish split is not real time
+    if (this.endOffset > 0 && !this.routeData.courseExcludesControls) {
+      const cropEnd = document.getElementById("btn-crop-end")
+      cropEnd.innerHTML = t("Crop end", "") + " (" + this.endOffset + "s)"
+      cropEnd.removeAttribute("disabled")
     }
     // need more than a start and finish control to autofit
     if (this.routeData.splits.length > 2) {

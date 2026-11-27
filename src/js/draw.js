@@ -233,15 +233,22 @@ export function confirmDeleteRoute(id) {
   createModalDialog(dlg)
 }
 
-export function cropRouteStart() {
-  trk.savedBaseX = trk.baseX.slice(0)
-  trk.savedBaseY = trk.baseY.slice(0)
-  trk.handles.saveForUndo()
-  trk.cropStart()
+export function cropRoute(where) {
+  where === "start" ? trk.cropStart() : trk.cropEnd()
   trk.baseX = trk.routeData.x.slice(0)
   trk.baseY = trk.routeData.y.slice(0)
-  trk.handles.rebaselineXY()
-  document.getElementById("btn-undo-gps-adjust").removeAttribute("disabled")
+  trk.addStartAndFinishHandles()
+  if (where === "start") {
+    const cropStart = document.getElementById("btn-crop-start")
+    cropStart.innerHTML = t("Crop start", "") + " (0s)"
+    document.getElementById("btn-crop-start").setAttribute("disabled", "")
+  } else {
+    const cropEnd = document.getElementById("btn-crop-end")
+    cropEnd.innerHTML = t("Crop end", "") + " (0s)"
+    document.getElementById("btn-crop-end").setAttribute("disabled", "")
+  }
+  // Undo not implemented for cropping
+  document.getElementById("btn-undo-gps-adjust").setAttribute("disabled", "")
   redraw()
 }
 
@@ -352,13 +359,30 @@ function drawRoute(overprintWidth) {
     }
     ctx.moveTo(trk.routeData.x[0], trk.routeData.y[0])
     for (let i = 1; i < trk.routeData.x.length; i += 1) {
-      if (trk.routeData.time[i] >= trk.routeData.starttime && ctx.fillStyle !== trackColour) {
+      if (
+        trk.routeData.time[i] >= trk.routeData.starttime &&
+        trk.routeData.time[i] <= trk.routeData.endtime &&
+        ctx.fillStyle !== trackColour
+      ) {
         ctx.stroke()
         ctx.beginPath()
         ctx.lineWidth = overprintWidth
         ctx.strokeStyle = trackColour
         ctx.fillStyle = trackColour
         ctx.moveTo(trk.routeData.x[i - 1], trk.routeData.y[i - 1])
+      } else {
+        if (
+          trk.routeData.time[i] > trk.routeData.endtime &&
+          ctx.fillStyle === trackColour &&
+          !trk.routeData.courseExcludesControls
+        ) {
+          ctx.stroke()
+          ctx.beginPath()
+          ctx.lineWidth = overprintWidth * 3
+          ctx.strokeStyle = config.BLUE
+          ctx.fillStyle = config.BLUE_30
+          ctx.moveTo(trk.routeData.x[i - 1], trk.routeData.y[i - 1])
+        }
       }
       ctx.lineTo(trk.routeData.x[i], trk.routeData.y[i])
     }
@@ -450,6 +474,7 @@ function initialiseCourse(courseid) {
   trk.routeData.courseid = courseid
   const course = getCourseDetails(courseid)
   isScoreCourse = course.isScoreCourse
+  trk.routeData.courseExcludesControls = course.excludeType === 0 ? false : true
   // save details for normal courses
   // can't do this here for score courses since you need to know the
   // variant for a given runner
@@ -576,7 +601,7 @@ export function saveGPSRoute() {
   // tidy up route details
   const t = trk.routeData.time[trk.routeData.time.length - 1] - trk.routeData.time[0]
   trk.routeData.totaltime = formatSecsAsMMSS(t)
-
+  trk.routeData.startsecs = trk.routeData.time[0]
   for (let i = 0; i < trk.routeData.x.length; i += 1) {
     trk.routeData.x[i] = Math.round(trk.routeData.x[i])
     trk.routeData.y[i] = Math.round(trk.routeData.y[i])
@@ -672,6 +697,7 @@ export function setName(resultid) {
     trk.routeData.name = res.name
     trk.routeData.splits = res.splits
     trk.routeData.starttime = res.starttime
+    trk.routeData.endtime = res.starttime + res.splits[res.splits.length - 1]
     // set up individual course if this is a score event
     if (isScoreCourse) {
       setScoreCourseDisplay(res.resultid, true)

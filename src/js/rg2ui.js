@@ -16,7 +16,7 @@ import {
   adjustOffset,
   autofitGPSTrack,
   confirmDeleteRoute,
-  cropRouteStart,
+  cropRoute,
   resetDrawing,
   saveGPSRoute,
   saveRoute,
@@ -131,17 +131,17 @@ export function configureDrawDialog() {
   document.getElementById("rg2-load-gps-title").innerHTML = t("Load GPS file (GPX or TCX)")
 
   const cropStart = document.getElementById("btn-crop-start")
-  cropStart.innerHTML = t("Crop start")
+  cropStart.innerHTML = t("Crop start", "") + " (0s)"
   cropStart.addEventListener("click", (e) => {
     e.preventDefault()
-    cropRouteStart()
+    cropRoute("start")
   })
 
   const cropEnd = document.getElementById("btn-crop-end")
-  cropEnd.innerHTML = t("Crop end")
+  cropEnd.innerHTML = t("Crop end", "") + " (0s)"
   cropEnd.addEventListener("click", (e) => {
     e.preventDefault()
-    //cropRouteEnd()
+    cropRoute("end")
   })
 
   document.getElementById("btn-offset-plus").addEventListener("click", () => {
