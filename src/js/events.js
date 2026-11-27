@@ -116,6 +116,13 @@ export function getActiveMapID() {
   return null
 }
 
+export function getActiveTimeZoneOffset() {
+  if (activeEventID !== null) {
+    return events[activeEventID].timeZoneOffset
+  }
+  return 0
+}
+
 export function getEventIDForKartatID(kartatid) {
   for (let i = 0; i < events.length; i += 1) {
     if (events[i].kartatid === kartatid) {
@@ -348,8 +355,7 @@ export function setActiveEventIDByKartatID(kartatid) {
 }
 
 export function setEventTitleBar() {
-  let title = ""
-  title = getActiveEventDate() + " " + decode(getActiveEventName())
+  let title = getActiveEventDate() + " " + decode(getActiveEventName())
   document.title = title
   if (mapIsGeoreferenced()) {
     title = "<i class='bi-globe'>&nbsp;</i>" + title

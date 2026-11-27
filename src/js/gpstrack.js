@@ -1,6 +1,6 @@
 import { getMapSize, redraw } from "./canvas"
 import { adjustTrack, getControlXY } from "./draw"
-import { getWorldFile, mapIsGeoreferenced } from "./events"
+import { getActiveTimeZoneOffset, getWorldFile, mapIsGeoreferenced } from "./events"
 import { Handles } from "./handles"
 import { getDistanceBetweenPoints, getLatLonDistance, showWarningDialog } from "./utils"
 
@@ -30,7 +30,7 @@ export class GPSTrack {
   constructor() {
     this.lat = []
     this.lon = []
-    this.startOffset = 0
+    this.midnight = 0
     this.baseX = []
     this.baseY = []
     this.handles = new Handles()
@@ -50,6 +50,8 @@ export class GPSTrack {
   }
 
   addStartAndFinishHandles() {
+    // reset in case we are cropping an existing route
+    this.handles.deleteAllHandles()
     // add handles at start and finish of route
     this.handles.addHandle(this.baseX[0], this.baseY[0], 0)
     this.handles.addHandle(this.baseX[this.baseX.length - 1], this.baseY[this.baseY.length - 1], this.baseY.length - 1)
@@ -104,6 +106,17 @@ export class GPSTrack {
     document.getElementById("btn-autofit-gps").setAttribute("disabled", "")
     document.getElementById("btn-undo-gps-adjust").setAttribute("disabled", "")
     redraw()
+  }
+
+  // crop the start of the GPS track to match the start time of the result
+  cropStart() {
+    const index = this.routeData.time.findIndex((time) => time >= this.routeData.starttime)
+    if (index > 0) {
+      this.routeData.x.splice(0, index)
+      this.routeData.y.splice(0, index)
+      this.routeData.time.splice(0, index)
+      this.addStartAndFinishHandles()
+    }
   }
 
   expandToOneSecondInterval() {
@@ -211,6 +224,16 @@ export class GPSTrack {
     return latLon
   }
 
+  getMidnight(timestring) {
+    // needs to be set to midnight for supplied timestring
+    // input is 2013-12-03T12:34:56Z (or 56.000Z)
+    const secs = parseInt(Date.parse(timestring.substr(0, 11) + "00:00:00Z") / 1000, 10)
+    if (isNaN(secs)) {
+      return 0
+    }
+    return secs
+  }
+
   getOffset() {
     // calculates an offset to split times based on lowest average speed summed across all controls
     const speedAverage = this.getSpeedAverage()
@@ -248,12 +271,12 @@ export class GPSTrack {
 
   getSecsFromTrackpoint(timestring) {
     // input is 2013-12-03T12:34:56Z (or 56.000Z)
-    // needs to offset from midnight to allow replays, and alos needs to handle date (and year!) rollover
+    // needs to offset from midnight to allow replays, and also needs to handle date (and year!) rollover
     const secs = parseInt(Date.parse(timestring) / 1000, 10)
     if (isNaN(secs)) {
       return 0
     }
-    return secs - this.startOffset
+    return secs - this.midnight
   }
 
   getSpeedAverage() {
@@ -280,20 +303,10 @@ export class GPSTrack {
     return speedAverage
   }
 
-  getStartOffset(timestring) {
-    // needs to be set to midnight for supplied timestring
-    // input is 2013-12-03T12:34:56Z (or 56.000Z)
-    const secs = parseInt(Date.parse(timestring.substr(0, 11) + "00:00:00Z") / 1000, 10)
-    if (isNaN(secs)) {
-      return 0
-    }
-    return secs
-  }
-
   initialiseGPS() {
     this.lat.length = 0
     this.lon.length = 0
-    this.startOffset = 0
+    this.midnight = 0
     this.baseX.length = 0
     this.baseY.length = 0
     this.handles.deleteAllHandles()
@@ -303,6 +316,9 @@ export class GPSTrack {
     this.routeData.x.length = 0
     this.routeData.y.length = 0
     this.routeData.time.length = 0
+    this.startOffset = 0
+    this.timeZoneOffset = getActiveTimeZoneOffset()
+    this.routeLocalStartTime = 0
   }
 
   processGPSFile() {
@@ -335,12 +351,18 @@ export class GPSTrack {
     // finished with lat and lon so they can go just in case
     this.lat.length = 0
     this.lon.length = 0
+    // check how close GPS route start time is to start time held in result
+    this.startOffset = this.routeData.starttime - this.routeData.time[0]
     this.expandToOneSecondInterval()
     this.baseX = this.routeData.x.slice(0)
     this.baseY = this.routeData.y.slice(0)
     this.addStartAndFinishHandles()
     this.fileLoaded = true
-    // need more than a start and finish to autofit
+    // arbitrary decision to crop if start time is up to 10 minutes before result start time
+    if (this.startOffset > 0 && this.startOffset < 600) {
+      document.getElementById("btn-crop-start").removeAttribute("disabled")
+    }
+    // need more than a start and finish control to autofit
     if (this.routeData.splits.length > 2) {
       document.getElementById("btn-autofit-gps").removeAttribute("disabled")
     }
@@ -352,7 +374,7 @@ export class GPSTrack {
     const trksegs = this.xml.getElementsByTagName("trkseg")
     for (let i = 0; i < trksegs.length; i += 1) {
       const trkpts = trksegs[i].getElementsByTagName("trkpt")
-      this.startOffset = this.getStartOffset(trkpts[0].getElementsByTagName("time")[0].textContent)
+      this.midnight = this.getMidnight(trkpts[0].getElementsByTagName("time")[0].textContent)
       // #319 allow for GPS files with (lat 0, lon 0)
       for (let j = 0; j < trkpts.length; j += 1) {
         const lat = trkpts[j].getAttribute("lat")
@@ -361,7 +383,10 @@ export class GPSTrack {
         if (lat !== "0" && lon !== "0") {
           this.lat.push(lat)
           this.lon.push(lon)
-          this.routeData.time.push(this.getSecsFromTrackpoint(trkpts[j].getElementsByTagName("time")[0].textContent))
+          // convert from UTC to local time
+          this.routeData.time.push(
+            this.getSecsFromTrackpoint(trkpts[j].getElementsByTagName("time")[0].textContent) - this.timeZoneOffset
+          )
         }
       }
     }
@@ -371,7 +396,7 @@ export class GPSTrack {
     const trksegs = this.xml.getElementsByTagName("Track")
     for (let i = 0; i < trksegs.length; i += 1) {
       const trkpts = trksegs[i].getElementsByTagName("Trackpoint")
-      this.startOffset = this.getStartOffset(trkpts[0].getElementsByTagName("Time")[0].textContent)
+      this.midnight = this.getMidnight(trkpts[0].getElementsByTagName("Time")[0].textContent)
       for (let j = 0; j < trkpts.length; j += 1) {
         // allow for <trackpoint> with no position: see #199
         if (trkpts[j].getElementsByTagName("Position").length > 0) {
@@ -383,7 +408,10 @@ export class GPSTrack {
           if (lat !== "0" && lon !== "0") {
             this.lat.push(lat)
             this.lon.push(lon)
-            this.routeData.time.push(this.getSecsFromTrackpoint(trkpts[j].getElementsByTagName("Time")[0].textContent))
+            // convert from UTC to local time
+            this.routeData.time.push(
+              this.getSecsFromTrackpoint(trkpts[j].getElementsByTagName("Time")[0].textContent) - this.timeZoneOffset
+            )
           }
         }
       }

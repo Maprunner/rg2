@@ -336,6 +336,10 @@ function doRedraw() {
     if (tab === config.TAB_DRAW) {
       drawCourses(config.DIM)
       controls.drawControls(false)
+      // debateable if we need to show other displayed routes at this point
+      // main reason to keep it is that you might want to show another route and draw
+      // yours based on that and if I delete it someone will complain but if I leave it
+      // no-one will notice
       drawTracks()
       drawNewTrack()
     } else {

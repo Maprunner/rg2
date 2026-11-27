@@ -1,0 +1,5 @@
+SetEnvIf Referer .*\.routegadget\.co\.uk internal 
+# 
+order Deny,allow 
+Deny from all 
+allow from env=internal

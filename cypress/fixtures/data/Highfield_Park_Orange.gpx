@@ -7,6 +7,56 @@
   <name>Highfield Park: Orange with Peter</name>
   <type>9</type>
   <trkseg>
+     <trkpt lat="51.74445600" lon="-0.2997700">
+    <ele>87.1</ele>
+    <time>2022-06-04T10:00:00Z</time>
+    <extensions>
+     <gpxtpx:TrackPointExtension>
+      <gpxtpx:hr>105</gpxtpx:hr>
+      <gpxtpx:cad>0</gpxtpx:cad>
+     </gpxtpx:TrackPointExtension>
+    </extensions>
+   </trkpt>
+      <trkpt lat="51.7443540" lon="-0.2997700">
+    <ele>87.1</ele>
+    <time>2022-06-04T10:00:01Z</time>
+    <extensions>
+     <gpxtpx:TrackPointExtension>
+      <gpxtpx:hr>105</gpxtpx:hr>
+      <gpxtpx:cad>0</gpxtpx:cad>
+     </gpxtpx:TrackPointExtension>
+    </extensions>
+   </trkpt>
+   <trkpt lat="51.7442520" lon="-0.2997700">
+    <ele>87.1</ele>
+    <time>2022-06-04T10:00:02Z</time>
+    <extensions>
+     <gpxtpx:TrackPointExtension>
+      <gpxtpx:hr>105</gpxtpx:hr>
+      <gpxtpx:cad>0</gpxtpx:cad>
+     </gpxtpx:TrackPointExtension>
+    </extensions>
+   </trkpt>
+      <trkpt lat="51.7441500" lon="-0.2997700">
+    <ele>87.1</ele>
+    <time>2022-06-04T10:00:03Z</time>
+    <extensions>
+     <gpxtpx:TrackPointExtension>
+      <gpxtpx:hr>105</gpxtpx:hr>
+      <gpxtpx:cad>0</gpxtpx:cad>
+     </gpxtpx:TrackPointExtension>
+    </extensions>
+   </trkpt>
+      <trkpt lat="51.7441480" lon="-0.2997700">
+    <ele>87.1</ele>
+    <time>2022-06-04T10:00:04Z</time>
+    <extensions>
+     <gpxtpx:TrackPointExtension>
+      <gpxtpx:hr>105</gpxtpx:hr>
+      <gpxtpx:cad>0</gpxtpx:cad>
+     </gpxtpx:TrackPointExtension>
+    </extensions>
+   </trkpt>
    <trkpt lat="51.7441480" lon="-0.2997700">
     <ele>87.1</ele>
     <time>2022-06-04T10:00:05Z</time>

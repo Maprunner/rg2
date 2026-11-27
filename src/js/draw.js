@@ -233,6 +233,18 @@ export function confirmDeleteRoute(id) {
   createModalDialog(dlg)
 }
 
+export function cropRouteStart() {
+  trk.savedBaseX = trk.baseX.slice(0)
+  trk.savedBaseY = trk.baseY.slice(0)
+  trk.handles.saveForUndo()
+  trk.cropStart()
+  trk.baseX = trk.routeData.x.slice(0)
+  trk.baseY = trk.routeData.y.slice(0)
+  trk.handles.rebaselineXY()
+  document.getElementById("btn-undo-gps-adjust").removeAttribute("disabled")
+  redraw()
+}
+
 function doCancelChangeCourse() {
   document.getElementById("rg2-select-course").value = trk.routeData.courseid
   document.getElementById("rg2-select-name").value = trk.routeData.resultid
@@ -318,21 +330,36 @@ export function drawNewTrack() {
     ctx.fillRect(controlx[nextControl] - 1, controly[nextControl] - 1, 3, 3)
     ctx.stroke()
   }
-  ctx.strokeStyle = trackColour
-  ctx.fillStyle = trackColour
   ctx.font = "10pt Arial"
   ctx.textAlign = "left"
   ctx.globalAlpha = 0.6
-  drawRoute()
+  drawRoute(opt.overprintWidth)
   trk.handles.drawHandles()
 }
 
-function drawRoute() {
+function drawRoute(overprintWidth) {
   if (trk.routeData.x.length > 1) {
     ctx.beginPath()
+    // highlight possible section to crop at start of route
+    if (trk.routeData.time[0] < trk.routeData.starttime) {
+      ctx.lineWidth = overprintWidth * 3
+      ctx.strokeStyle = config.BLUE
+      ctx.fillStyle = config.BLUE_30
+    } else {
+      ctx.lineWidth = overprintWidth
+      ctx.strokeStyle = trackColour
+      ctx.fillStyle = trackColour
+    }
     ctx.moveTo(trk.routeData.x[0], trk.routeData.y[0])
-    // don't bother with +3 second displays in GPS adjustment
     for (let i = 1; i < trk.routeData.x.length; i += 1) {
+      if (trk.routeData.time[i] >= trk.routeData.starttime && ctx.fillStyle !== trackColour) {
+        ctx.stroke()
+        ctx.beginPath()
+        ctx.lineWidth = overprintWidth
+        ctx.strokeStyle = trackColour
+        ctx.fillStyle = trackColour
+        ctx.moveTo(trk.routeData.x[i - 1], trk.routeData.y[i - 1])
+      }
       ctx.lineTo(trk.routeData.x[i], trk.routeData.y[i])
     }
     ctx.stroke()
@@ -549,18 +576,10 @@ export function saveGPSRoute() {
   // tidy up route details
   const t = trk.routeData.time[trk.routeData.time.length - 1] - trk.routeData.time[0]
   trk.routeData.totaltime = formatSecsAsMMSS(t)
-  // GPS uses UTC: adjust to local time based on local user setting
-  // only affects replay in real time
-  let date = new Date()
-  // returns offset in minutes, so convert to seconds
-  const offset = date.getTimezoneOffset() * 60
-  trk.routeData.startsecs = trk.routeData.time[0] - offset
 
   for (let i = 0; i < trk.routeData.x.length; i += 1) {
     trk.routeData.x[i] = Math.round(trk.routeData.x[i])
     trk.routeData.y[i] = Math.round(trk.routeData.y[i])
-    // convert real time seconds to offset seconds from start time
-    trk.routeData.time[i] -= trk.routeData.startsecs
   }
   // allow for already having a GPS route for this runner
   trk.routeData.resultid += config.GPS_RESULT_OFFSET
@@ -652,6 +671,7 @@ export function setName(resultid) {
     trk.routeData.resultid = res.resultid
     trk.routeData.name = res.name
     trk.routeData.splits = res.splits
+    trk.routeData.starttime = res.starttime
     // set up individual course if this is a score event
     if (isScoreCourse) {
       setScoreCourseDisplay(res.resultid, true)
@@ -696,7 +716,6 @@ export function setNameAndTime() {
     trk.routeData.name = name
     trk.routeData.resultid = 0
     trk.routeData.totaltime = time
-    trk.routeData.startsecs = 0
     trk.routeData.time[0] = getSecsFromHHMMSS(time)
     trk.routeData.totalsecs = getSecsFromHHMMSS(time)
     nextControl = 1

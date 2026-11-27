@@ -12,7 +12,8 @@
     "preview": "vite preview",
     "lint:js": "eslint .",
     "cypress": "cypress open --e2e --browser chrome",
-    "deploy": "vite build --mode deploy"
+    "deploy": "vite build --mode deploy",
+    "htaccess": "vite htaccess"
   },
   "engines": {
     "node": ">=18.18.0"
@@ -38,6 +39,7 @@
   },
   "dependencies": {
     "@ag-grid-community/client-side-row-model": "~32.3.9",
+    "@ag-grid-community/core": "~32.3.9",
     "@ag-grid-community/styles": "~32.3.9",
     "@popperjs/core": "^2.11.8",
     "axios": "^1.20.0",

@@ -16,6 +16,7 @@ import {
   adjustOffset,
   autofitGPSTrack,
   confirmDeleteRoute,
+  cropRouteStart,
   resetDrawing,
   saveGPSRoute,
   saveRoute,
@@ -46,7 +47,6 @@ import {
 import { Runner } from "./runner"
 import { getStatsHeader, getStatsLayout, showStats } from "./stats"
 import { t, createLanguageDropdown } from "./translate"
-
 
 const infoPanelControl = document.getElementById("rg2-show-info-panel-control")
 const rightInfoPanelEl = document.getElementById("rg2-right-info-panel")
@@ -129,6 +129,20 @@ export function configureDrawDialog() {
   })
 
   document.getElementById("rg2-load-gps-title").innerHTML = t("Load GPS file (GPX or TCX)")
+
+  const cropStart = document.getElementById("btn-crop-start")
+  cropStart.innerHTML = t("Crop start")
+  cropStart.addEventListener("click", (e) => {
+    e.preventDefault()
+    cropRouteStart()
+  })
+
+  const cropEnd = document.getElementById("btn-crop-end")
+  cropEnd.innerHTML = t("Crop end")
+  cropEnd.addEventListener("click", (e) => {
+    e.preventDefault()
+    //cropRouteEnd()
+  })
 
   document.getElementById("btn-offset-plus").addEventListener("click", () => {
     const input = document.getElementById("rg2-offset-value")
@@ -293,7 +307,6 @@ export function configureUI() {
     infoPanelControl.classList.add("d-none")
   })
   initialiseButtons()
-
 }
 
 export function createEventMenu() {
@@ -430,9 +443,8 @@ function gpsSpeedChanged(e) {
 }
 
 function initialiseButtons() {
-	
-	// click comportment
-	document.getElementById("btn-about").addEventListener("click", (e) => {
+  // click comportment
+  document.getElementById("btn-about").addEventListener("click", (e) => {
     displayAboutDialog(e)
   })
   document.getElementById("btn-settings").addEventListener("click", (e) => {
@@ -504,6 +516,8 @@ export function resetDrawDialog() {
 
   document.getElementById("rg2-load-gps-file").setAttribute("disabled", "")
   document.getElementById("btn-autofit-gps").setAttribute("disabled", "")
+  document.getElementById("btn-crop-end").setAttribute("disabled", "")
+  document.getElementById("btn-crop-start").setAttribute("disabled", "")
   document.getElementById("btn-undo-gps-adjust").setAttribute("disabled", "")
   document.getElementById("btn-save-gps-route").setAttribute("disabled", "")
 
@@ -738,19 +752,14 @@ function tabActivated(e) {
       break
     default:
       break
-  } 
+  }
 
   // Set scroll bar position in tab to how it was when user was last looking at it
   const scrollPos = document.getElementById("rg2-info-panel").getAttribute(getScrollPosAttrName())
   document.getElementById("rg2-left-info-panel-body").scrollTop = scrollPos
   redraw()
-  
-   if (e.target.id === config.TAB_CREATE) {
-           requestAnimationFrame(() => {
-           })
-    }
+
+  if (e.target.id === config.TAB_CREATE) {
+    requestAnimationFrame(() => {})
+  }
 }
-
-
-
-

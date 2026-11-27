@@ -8,6 +8,11 @@ export class RG2Event {
     this.format = data.format
     this.name = data.name
     this.date = data.date
+    // need to be able to convert times to UTC when processing GPX files
+    // arbitrary value of 08:00:00 allows for fact UK (at least) changtes after midnight but before 08:00:00
+    const eventDate = new Date(data.date + "T08:00:00")
+    // getTimezoneOffset returns minutes, convert to seconds
+    this.timeZoneOffset = eventDate.getTimezoneOffset() * 60
     this.club = data.club
     this.rawtype = data.type
     switch (data.type) {
