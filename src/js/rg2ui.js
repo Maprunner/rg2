@@ -131,14 +131,14 @@ export function configureDrawDialog() {
   document.getElementById("rg2-load-gps-title").innerHTML = t("Load GPS file (GPX or TCX)")
 
   const cropStart = document.getElementById("btn-crop-start")
-  cropStart.innerHTML = t("Crop start", "") + " (0s)"
+  cropStart.innerHTML = `<i class="bi-scissors"></i> ${t("Crop start", "")} (0s)`
   cropStart.addEventListener("click", (e) => {
     e.preventDefault()
     cropRoute("start")
   })
 
   const cropEnd = document.getElementById("btn-crop-end")
-  cropEnd.innerHTML = t("Crop end", "") + " (0s)"
+  cropEnd.innerHTML = `<i class="bi-scissors"></i> ${t("Crop end", "")} (0s)`
   cropEnd.addEventListener("click", (e) => {
     e.preventDefault()
     cropRoute("end")
@@ -424,7 +424,7 @@ function getMaxSpeedLabel() {
 }
 
 function getMinSpeedLabel() {
-  return `<i class="bi-emoji-smile rg2-run-red"></i> ${options.minSpeed.toFixed(1)} min/km`
+  return `<i class="bi-emoji-frown rg2-run-red"></i> ${options.minSpeed.toFixed(1)} min/km`
 }
 
 function getScrollPosAttrName() {

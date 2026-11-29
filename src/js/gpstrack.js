@@ -372,13 +372,13 @@ export class GPSTrack {
     // arbitrary decision to crop if start time is up to 20 minutes before result start time
     if (this.startOffset > 0 && this.startOffset < 1200) {
       const cropStart = document.getElementById("btn-crop-start")
-      cropStart.innerHTML = t("Crop start", "") + " (" + this.startOffset + "s)"
+      cropStart.innerHTML = `<i class="bi-scissors"></i> ${t("Crop start", "")} (${this.startOffset}s)`
       cropStart.removeAttribute("disabled")
     }
     // can't crop end for a course with excluded controls since finish split is not real time
     if (this.endOffset > 0 && !this.routeData.courseExcludesControls) {
       const cropEnd = document.getElementById("btn-crop-end")
-      cropEnd.innerHTML = t("Crop end", "") + " (" + this.endOffset + "s)"
+      cropEnd.innerHTML = `<i class="bi-scissors"></i> ${t("Crop end", "")} (${this.endOffset}s)`
       cropEnd.removeAttribute("disabled")
     }
     // need more than a start and finish control to autofit

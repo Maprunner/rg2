@@ -246,6 +246,8 @@ export class Result {
           }
         }
         ctx.lineWidth = options.routeWidth
+        ctx.lineJoin = "round"
+        ctx.lineCap = "round"
         ctx.strokeStyle = this.trackColour
         ctx.globalAlpha = options.perCentRouteIntensity / 100
         ctx.fillStyle = this.trackColour
