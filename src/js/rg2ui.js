@@ -317,11 +317,11 @@ export function createEventMenu() {
   eventList.innerHTML = formatEvents()
   let eventTable = document.getElementById("rg2-event-table")
   let searchBox = document.getElementById("rg2-event-search")
-  searchBox.innerHTML = `<form class="d-flex pb-2" role="search">
-  <input class="form-control mr-2" type="search" aria-label="${t("Search")}">
-  <i class="bi-search ms-2 mt-2"></i>
-  </form>`
-  searchBox.addEventListener("keyup", (e) => {
+  searchBox.innerHTML = `<form class="d-flex pb-2" role="search"><div class="input-group mb-3">
+  <span class="input-group-text"><i class="bi-search ms-2 mt-2"></i></span>
+ <input id="rg2-event-search-input" class="form-control" type="search" aria-label="${t("Search")}">
+</div></form>`
+  searchBox.addEventListener("input", (e) => {
     let filter = e.target.value.toUpperCase()
     let rows = eventTable.getElementsByTagName("tr")
     for (let i = 0; i < rows.length; i += 1) {

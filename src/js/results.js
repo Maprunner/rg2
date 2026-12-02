@@ -924,12 +924,12 @@ function setResultsSearch() {
     searchBox.classList.add("d-none")
     return
   }
-  searchBox.innerHTML = `<form class="d-flex pb-2" role="search">
-  <input class="form-control mx-2" type="search" aria-label="${t("Search")}">
-  <i class="bi-search mx-2"></i>
-  </form>`
+  searchBox.innerHTML = `<form class="d-flex pb-2" role="search"><div class="input-group mb-3">
+  <span class="input-group-text"><i class="bi-search ms-2 mt-2"></i></span>
+ <input id="rg2-result-search-input" class="form-control" type="search" aria-label="${t("Search")}">
+</div></form>`
   let resultTable = document.getElementById("rg2-result-table")
-  searchBox.addEventListener("keyup", (e) => {
+  searchBox.addEventListener("input", (e) => {
     const filter = e.target.value.toUpperCase()
     const rows = resultTable.querySelectorAll("tbody tr")
     // set visibility of all runners based on filter
