@@ -329,6 +329,10 @@ export class GPSTrack {
     this.startOffset = 0
     this.endOffset = 0
     this.timeZoneOffset = getActiveTimeZoneOffset()
+    const cropStart = document.getElementById("btn-crop-start")
+    cropStart.innerHTML = `<i class="bi-scissors"></i> ${t("Crop start", "")} (0s)`
+    const cropEnd = document.getElementById("btn-crop-end")
+    cropEnd.innerHTML = `<i class="bi-scissors"></i> ${t("Crop end", "")} (0s)`
   }
 
   processGPSFile() {
