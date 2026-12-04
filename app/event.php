@@ -569,8 +569,6 @@ class event
       $write["status_msg"] .= " Save error for kisat.";
     }
 
-    // rename all associated files but don't worry about errors
-    // safer than deleting them since you can always add the event again
     $files = [
       "kilpailijat_",
       "kommentit_",
@@ -582,10 +580,7 @@ class event
       "sarjojenkoodit_",
     ];
     foreach ($files as $file) {
-      @rename(
-        KARTAT_DIRECTORY . $file . $eventid . ".txt",
-        KARTAT_DIRECTORY . "deleted_" . $file . $eventid . ".txt"
-      );
+      @unlink(KARTAT_DIRECTORY . $file . $eventid . ".txt");
     }
 
     if ($write["status_msg"] == "") {
