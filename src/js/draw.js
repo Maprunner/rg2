@@ -474,6 +474,8 @@ function initialiseCourse(courseid) {
   trk.routeData.courseid = courseid
   const course = getCourseDetails(courseid)
   isScoreCourse = course.isScoreCourse
+  trk.routeData.startFlagX = course.x[0]
+  trk.routeData.startFlagY = course.y[0]
   trk.routeData.courseExcludesControls = course.excludeType === 0 ? false : true
   // save details for normal courses
   // can't do this here for score courses since you need to know the
@@ -597,7 +599,20 @@ function routeSaved(data, name) {
 }
 
 export function saveGPSRoute() {
-  // called to save GPS file route
+  // if GPS route starts after start time then add a dummy point at the start
+  // so that replays work better
+  const startOffset = trk.routeData.time[0] - trk.routeData.starttime
+  // catch cases where start of GPS track is after the finish time
+  // something has gone wrong: probably loaded the wrong GPS file, so don't do anything
+  const runTime = trk.routeData.endtime - trk.routeData.time[0]
+  // allow small start offset margin to avoid adding points unnecessarily which would give a strange
+  // jump from start triangle to start location
+  if (startOffset > 5 && runTime > 0) {
+    trk.routeData.time.splice(0, 0, trk.routeData.starttime)
+    // has to start at triangle rather than actual start but better than nothing
+    trk.routeData.x.splice(0, 0, trk.routeData.startFlagX)
+    trk.routeData.y.splice(0, 0, trk.routeData.startFlagY)
+  }
   // tidy up route details
   const t = trk.routeData.time[trk.routeData.time.length - 1] - trk.routeData.time[0]
   trk.routeData.totaltime = formatSecsAsMMSS(t)
