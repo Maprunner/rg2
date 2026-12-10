@@ -56,6 +56,16 @@ class route
         $newresult = false;
         $id = $data->resultid;
         $lastid = 0;
+        $cropDetails = "";
+        if ($data->startCropped) {
+          $cropDetails .= " Start cropped.";
+        }
+        if ($data->endCropped) {
+          $cropDetails .= " End cropped.";
+        }
+        if ($data->startAdded) {
+          $cropDetails .= " Start added.";
+        }
         if (($data->resultid == 0) || ($data->resultid == GPS_RESULT_OFFSET)) {
             // result needs to be allocated a new id: happens when event has no initial results
             $newresult = true;
@@ -214,7 +224,7 @@ class route
             $write["status_msg"] = "Record saved";
             $write["token"] = $token;
             $write["eventid"] = $eventid;
-        //utils::rg2log("Route saved|".$eventid."|".$id);
+            utils::rg2log("Route ".$id." saved for event ".$eventid.":".$cropDetails);
         } else {
             $write["ok"] = false;
         }
@@ -241,7 +251,7 @@ class route
 
         if (isset($_GET['routeid'])) {
             $routeid = $_GET['routeid'];
-            utils::rg2log("Route to be deleted|".$routeid);
+            // utils::rg2log("Route to be deleted|".$routeid);
             // delete comments
             $filename = KARTAT_DIRECTORY."kommentit_".$eventid.".txt";
             $oldfile = file($filename);

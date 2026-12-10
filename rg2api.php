@@ -110,7 +110,7 @@ function handlePostRequest($type, $eventid, $data)
 {
   $reply = array();
   if (utils::lockDatabase() !== false) {
-    utils::rg2log($type);
+    // utils::rg2log($type);
     switch ($type) {
       case 'addroute':
         $reply = route::addNewRoute($eventid, $data);
