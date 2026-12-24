@@ -40,7 +40,7 @@
     "@ag-grid-community/client-side-row-model": "~32.3.9",
     "@ag-grid-community/styles": "~32.3.9",
     "@popperjs/core": "^2.11.8",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "bootstrap": "^5.3.8",
     "bootstrap-icons": "^1.13.2",
     "chart.js": "^4.5.1",
